@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
+import BasicContactLink from "@/components/BasicContactLink";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function ContactPage() {
         </div>
 
         <div className="mt-12 max-w-2xl">
+          <BasicContactLink />
           <ContactForm />
         </div>
       </div>

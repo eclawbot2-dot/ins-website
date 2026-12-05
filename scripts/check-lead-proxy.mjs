@@ -119,6 +119,60 @@ try {
     await checkLeadSubmission();
     await listen(stub);
     await startApp();
+    await check("native Contact fallback links, refusal and idempotent retry", async () => {
+        const page = async route => {
+            const response = await fetch(base + route);
+            assert.equal(response.status, 200);
+            return response.text();
+        };
+        for (const route of ["/contact", "/quote"])
+            assert.match(await page(route), /<noscript>[^]*?<a href="\/contact\/basic"/);
+
+        const input = { firstName: "  Native ", lastName: "Contact", email: "native@example.invalid",
+            phone: "", message: "Original native message", website: "" };
+        async function send(html, values) {
+            const action = html.match(/name="(\$ACTION_ID_[^"]+)"/)?.[1]
+                ?? html.match(/name="(\$ACTION_REF_[^"]+)"/)?.[1];
+            const seed = html.match(/<input[^>]*name="seed"[^>]*value="([^"]+)"/)?.[1];
+            assert.ok(action && seed, "The basic form must render a native action and retry seed");
+            const body = new FormData();
+            body.append(action, "");
+            const prefix = action.replace("$ACTION_REF_", "");
+            for (const [, name, raw] of html.matchAll(/name="(\$ACTION_[^"]+)"[^>]*value="([^"]*)"/g)) {
+                if (name.startsWith(`$ACTION_${prefix}:`) || name === "$ACTION_KEY")
+                    body.append(name, raw.replaceAll("&quot;", '"').replaceAll("&#x27;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
+            }
+            body.append("seed", seed);
+            for (const [name, value] of Object.entries(values)) body.append(name, value);
+            const response = await fetch(base + "/contact/basic", { method: "POST", body });
+            assert.equal(response.status, 200);
+            return response.text();
+        }
+        const basic = await page("/contact/basic");
+        assert.match(await send(basic, { ...input, email: "" }), /Please provide an email or phone number/);
+        assert.equal(hits.length, 0);
+        mode = "dropped";
+        const refused = await send(basic, input);
+        assert.match(refused, /couldn(?:'|&#x27;)t confirm/i);
+        assert.match(refused, /Original native message/);
+        assert.match(refused, /native@example\.invalid/);
+        assert.equal(hits.length, 1);
+        const first = hits[0];
+        const forwarded = JSON.parse(first.body);
+        assert.equal(forwarded.source, "contact");
+        assert.equal(forwarded.campaign, "contact-page");
+        assert.equal(forwarded.firstName, input.firstName);
+        assert.equal(forwarded.message, input.message);
+        assert.equal(first.headers["x-lead-visitor-ip"], "192.0.2.1");
+        mode = "replay";
+        assert.match(await send(refused, input), /Message received/);
+        assert.equal(hits.length, 2);
+        assert.equal(hits[1].headers["idempotency-key"], first.headers["idempotency-key"]);
+        mode = "created";
+        assert.match(await send(refused, { ...input, message: "Edited native message" }), /Message received/);
+        assert.equal(hits.length, 3);
+        assert.notEqual(hits[2].headers["idempotency-key"], first.headers["idempotency-key"]);
+    });
     await check("original body, exact wire headers, trusted synthetic visitor and accepted response", async () => {
         const c = await context();
         mode = "created";

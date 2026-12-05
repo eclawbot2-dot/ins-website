@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock3, SearchCheck, ShieldCheck } from "lucide-react";
 import QuoteForm from "@/components/QuoteForm";
+import BasicContactLink from "@/components/BasicContactLink";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -65,6 +66,7 @@ export default async function QuotePage({
             </ul>
           </div>
           <div className="lg:col-span-3">
+            <BasicContactLink />
             <QuoteForm initialLine={line} />
           </div>
         </div>
