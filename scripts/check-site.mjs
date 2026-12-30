@@ -350,6 +350,7 @@ for (const [route, article, label, name] of [
   ["personal/auto", "an", "Auto", "Auto Insurance"],
   ["personal/umbrella", "an", "Umbrella", "Umbrella Insurance"],
   ["business/general-liability", "a", "General Liability", "General Liability Insurance"],
+  ["business/workers-comp", "a", "Workers' Comp", "Workers' Compensation Insurance"],
 ]) {
   const file = join(OUT, `${route}.html`);
   if (!existsSync(file)) fail(`${route}: missing prerendered page for quote copy check`);
