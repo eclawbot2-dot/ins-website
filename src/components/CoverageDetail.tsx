@@ -10,6 +10,7 @@ import { JsonLd, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from "@/lib/seo";
 export default function CoverageDetail({ line }: { line: CoverageLine }) {
   const Icon = getIcon(line.icon);
   const hubLabel = line.category === "personal" ? "Personal Insurance" : "Business Insurance";
+  const quoteArticle = /^[aeiou]/i.test(line.shortName) ? "an" : "a";
   const siblings = (line.category === "personal" ? PERSONAL_LINES : BUSINESS_LINES).filter(
     (l) => l.slug !== line.slug
   );
@@ -51,7 +52,7 @@ export default function CoverageDetail({ line }: { line: CoverageLine }) {
               href={`/quote?line=${encodeURIComponent(line.name)}`}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-accent-500 px-7 py-3.5 font-semibold text-navy-950 shadow-lg shadow-accent-500/25 transition-all hover:bg-accent-400"
             >
-              Get a {line.shortName} Quote
+              Get {quoteArticle} {line.shortName} Quote
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -161,7 +162,7 @@ export default function CoverageDetail({ line }: { line: CoverageLine }) {
           {/* Sidebar */}
           <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
             <div className="rounded-2xl border border-accent-200 bg-accent-50 p-6">
-              <h2 className="text-lg font-bold text-navy-950">Get a {line.shortName.toLowerCase()} quote</h2>
+              <h2 className="text-lg font-bold text-navy-950">Get {quoteArticle} {line.shortName.toLowerCase()} quote</h2>
               <p className="mt-2 text-sm leading-relaxed text-navy-700">
                 Two minutes of your time, multiple carriers compared, zero obligation.
               </p>
