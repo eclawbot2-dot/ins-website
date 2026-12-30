@@ -15,6 +15,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkCoverageQuoteCopy } from "./check-coverage-quote-copy.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(ROOT, ".next", "server", "app");
@@ -343,6 +344,16 @@ for (const [route, requiredLinks] of [
     fail(`${route}: service routing must not render a local lead-submission form`);
   if (route === "coverage-checkup" && /coming soon/i.test(main))
     fail("coverage-checkup: public upload funnel must not be advertised as coming soon");
+}
+
+for (const [route, article, label, name] of [
+  ["personal/auto", "an", "Auto", "Auto Insurance"],
+  ["personal/umbrella", "an", "Umbrella", "Umbrella Insurance"],
+  ["business/general-liability", "a", "General Liability", "General Liability Insurance"],
+]) {
+  const file = join(OUT, `${route}.html`);
+  if (!existsSync(file)) fail(`${route}: missing prerendered page for quote copy check`);
+  else checkCoverageQuoteCopy(readFileSync(file, "utf8"), { article, label, name }, message => fail(`${route}: ${message}`));
 }
 
 if (failures) {
