@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, LogIn, Menu, X } from "lucide-react";
@@ -37,13 +37,18 @@ const NAV = [
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const mobileMenuToggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   // Close the mobile menu on Escape and on route change.
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key !== "Escape") return;
+      if (document.getElementById("mobile-menu")?.contains(document.activeElement)) {
+        mobileMenuToggle.current?.focus();
+      }
+      setMobileOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -145,6 +150,7 @@ export default function Header() {
             Get a Quote
           </Link>
           <button
+            ref={mobileMenuToggle}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             className="rounded-lg p-2.5 text-navy-800 hover:bg-navy-50"
