@@ -122,7 +122,11 @@ export default function NewsletterSignup({
     <>
       <noscript>
         <p className={`text-sm ${dark ? "text-navy-100" : "text-navy-700"}`}>
-          Newsletter signup requires JavaScript.
+          Newsletter signup requires JavaScript.{" "}
+          For other questions,{" "}
+          <a href="/contact/basic" className="font-semibold underline">
+            use the basic contact form.
+          </a>
         </p>
       </noscript>
       {form}
