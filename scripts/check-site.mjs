@@ -302,6 +302,19 @@ for (const script of homeHtml.matchAll(/<script type="application\/ld\+json">([\
 if (!agencyFound) fail("home: missing InsuranceAgency structured data");
 
 // 5. 404 must be the branded one, not Next's default (#22).
+// An unknown detail slug must reach the same static response.
+const prerenderManifestPath = join(ROOT, ".next", "prerender-manifest.json");
+if (!existsSync(prerenderManifestPath)) {
+  fail("missing prerender-manifest.json");
+} else {
+  const { dynamicRoutes } = JSON.parse(readFileSync(prerenderManifestPath, "utf8"));
+  for (const route of ["/business/[slug]", "/personal/[slug]", "/resources/[slug]"]) {
+    if (dynamicRoutes?.[route]?.fallback !== false) {
+      fail(`${route}: unknown slugs must serve the static branded 404`);
+    }
+  }
+}
+
 if (existsSync(join(OUT, "_not-found.html"))) {
   const p404 = readFileSync(join(OUT, "_not-found.html"), "utf8");
   if (p404.includes("This page could not be found")) fail("_not-found.html is the unbranded Next default");

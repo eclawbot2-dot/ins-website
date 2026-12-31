@@ -4,6 +4,8 @@ import { PERSONAL_LINES, getLine } from "@/lib/coverage-data";
 import { BRAND } from "@/lib/brand";
 import CoverageDetail from "@/components/CoverageDetail";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return PERSONAL_LINES.map((l) => ({ slug: l.slug }));
 }

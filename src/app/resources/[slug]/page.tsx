@@ -14,6 +14,8 @@ import ArticleBody from "@/components/ArticleBody";
 import FaqList from "@/components/FaqList";
 import LeadForm from "@/components/LeadForm";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }));
 }
