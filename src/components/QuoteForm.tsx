@@ -83,7 +83,7 @@ export default function QuoteForm({ initialLine }: { initialLine?: string }) {
   }
 
   return (
-    <div className="rounded-3xl border border-navy-100 bg-white p-6 shadow-xl shadow-navy-950/5 sm:p-10">
+    <div className="rounded-3xl border border-navy-100 bg-white p-6 shadow-xl shadow-navy-950/5 sm:p-10 [@media(scripting:none)]:hidden">
       {/* Progress */}
       <ol className="mb-8 flex items-center gap-2" aria-label="Quote progress">
         {STEP_LABELS.map((label, i) => {
@@ -207,6 +207,7 @@ export default function QuoteForm({ initialLine }: { initialLine?: string }) {
 
       {step === 3 && (
         <form
+          className="[@media(scripting:none)]:hidden"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();

@@ -16,6 +16,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkCoverageQuoteCopy } from "./check-coverage-quote-copy.mjs";
+import { checkScriptedForms } from "./check-scripted-forms.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(ROOT, ".next", "server", "app");
@@ -356,6 +357,8 @@ for (const [route, article, label, name] of [
   if (!existsSync(file)) fail(`${route}: missing prerendered page for quote copy check`);
   else checkCoverageQuoteCopy(readFileSync(file, "utf8"), { article, label, name }, message => fail(`${route}: ${message}`));
 }
+
+checkScriptedForms(ROOT, fail);
 
 if (failures) {
   console.error(`\ncheck-site: ${failures} failure(s) across ${pages} pages`);
