@@ -61,7 +61,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-navy-100 bg-white p-6 shadow-xl shadow-navy-950/5 sm:p-8">
+    <form onSubmit={submit} className="rounded-3xl border border-navy-100 bg-white p-6 shadow-xl shadow-navy-950/5 sm:p-8 [@media(scripting:none)]:hidden">
       <div aria-hidden="true" className="absolute h-0 w-0 overflow-hidden">
         <label htmlFor="c-website">Leave this field empty</label>
         <input
