@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, X } from "lucide-react";
+import BasicContactLink from "@/components/BasicContactLink";
 import { trackLead } from "@/lib/analytics";
 import { createLeadSubmission } from "@/lib/lead-submission";
 
@@ -133,10 +134,10 @@ export default function LeadForm({
 
   const compact = variant === "compact";
 
-  return (
+  const form = (
     <form
       onSubmit={submit}
-      className={`rounded-3xl border border-navy-100 bg-white shadow-xl shadow-navy-950/5 ${
+      className={`rounded-3xl border border-navy-100 bg-white shadow-xl shadow-navy-950/5 [@media(scripting:none)]:hidden ${
         compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
       }`}
     >
@@ -270,6 +271,13 @@ export default function LeadForm({
       </button>
     </form>
   );
+
+  return (
+    <>
+      <BasicContactLink />
+      {form}
+    </>
+  );
 }
 
 /**
@@ -355,6 +363,7 @@ export function StickyQuoteBar() {
 
   return (
     <div
+      inert={!show}
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-navy-100 bg-white/95 p-3 shadow-[0_-4px_16px_rgba(16,29,51,0.08)] backdrop-blur transition-transform lg:hidden ${
         show ? "translate-y-0" : "translate-y-full"
       }`}
