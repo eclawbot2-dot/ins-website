@@ -355,6 +355,7 @@ export function StickyQuoteBar() {
 
   return (
     <div
+      inert={!show}
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-navy-100 bg-white/95 p-3 shadow-[0_-4px_16px_rgba(16,29,51,0.08)] backdrop-blur transition-transform lg:hidden ${
         show ? "translate-y-0" : "translate-y-full"
       }`}
