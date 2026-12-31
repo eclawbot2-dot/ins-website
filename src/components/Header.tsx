@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, LogIn, Menu, X } from "lucide-react";
@@ -35,46 +35,34 @@ const NAV = [
 ];
 
 export default function Header() {
-  const mobileMenu = useRef<HTMLDetailsElement>(null);
-  const mobileMenuToggle = useRef<HTMLElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openSection, setOpenSection] = useState<string | null>(null);
+  const mobileMenuToggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
-  const previousPathname = useRef(pathname);
 
-  // The disclosure works before hydration. Preserve the interactive menu's
-  // explicit expanded state and Escape focus behavior once scripts run.
+  // Close the mobile menu on Escape and on route change.
   useEffect(() => {
-    const menu = mobileMenu.current;
-    const toggle = mobileMenuToggle.current;
-    if (!menu || !toggle) return;
-
-    const syncExpanded = () => toggle.setAttribute("aria-expanded", String(menu.open));
+    if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !menu.open) return;
-      if (menu.contains(document.activeElement)) toggle.focus();
-      menu.open = false;
+      if (e.key !== "Escape") return;
+      if (document.getElementById("mobile-menu")?.contains(document.activeElement)) {
+        mobileMenuToggle.current?.focus();
+      }
+      setMobileOpen(false);
     };
-    syncExpanded();
-    menu.addEventListener("toggle", syncExpanded);
     window.addEventListener("keydown", onKey);
-    return () => {
-      menu.removeEventListener("toggle", syncExpanded);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, []);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
 
-  useEffect(() => {
-    if (previousPathname.current === pathname) return;
-    previousPathname.current = pathname;
-    const menu = mobileMenu.current;
-    if (!menu) return;
-    menu.open = false;
-    for (const section of menu.querySelectorAll<HTMLDetailsElement>("details[open]")) {
-      section.open = false;
-    }
-  }, [pathname]);
-
-  function closeMobileMenu() {
-    if (mobileMenu.current) mobileMenu.current.open = false;
+  // Close the mobile menu when the route changes (covers browser back/forward
+  // navigation; in-menu links also close via onClick). Adjusting state during
+  // render is the React-recommended way to reset state on a prop/path change —
+  // it avoids the extra post-commit render an effect would cause.
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMobileOpen(false);
+    setOpenSection(null);
   }
 
   return (
@@ -161,72 +149,133 @@ export default function Header() {
           >
             Get a Quote
           </Link>
-          <details ref={mobileMenu} className="group/mobile">
-            <summary
-              ref={mobileMenuToggle}
-              className="cursor-pointer list-none rounded-lg p-2.5 text-navy-800 hover:bg-navy-50 [&::-webkit-details-marker]:hidden"
-              aria-controls="mobile-menu"
-            >
-              <span className="sr-only group-open/mobile:hidden">Open menu</span>
-              <span className="sr-only hidden group-open/mobile:block">Close menu</span>
-              <Menu className="h-6 w-6 group-open/mobile:hidden" aria-hidden="true" />
-              <X className="hidden h-6 w-6 group-open/mobile:block" aria-hidden="true" />
-            </summary>
-            <nav
-              id="mobile-menu"
-              className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-navy-100 bg-white px-4 pb-6 pt-2"
-              aria-label="Mobile navigation"
-            >
-              {NAV.map((item) =>
-                item.children.length > 0 ? (
-                  <details key={item.label} name="mobile-menu-section" className="group/section border-b border-navy-50">
-                    <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-left text-base font-medium text-navy-900 [&::-webkit-details-marker]:hidden">
-                      {item.label}
-                      <ChevronDown className="h-4 w-4 transition-transform group-open/section:rotate-180" aria-hidden="true" />
-                    </summary>
-                    <div className="pb-3 pl-3">
-                      <Link
-                        href={item.href}
-                        onClick={closeMobileMenu}
-                        className="block py-2 text-sm font-semibold text-gold-700"
-                      >
-                        All {item.label} Insurance →
-                      </Link>
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          onClick={closeMobileMenu}
-                          className="block py-2.5 text-sm text-navy-700"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </details>
-                ) : (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={closeMobileMenu}
-                    className="block border-b border-navy-50 py-3 text-base font-medium text-navy-900"
-                  >
-                    {item.label}
-                  </Link>
-                )
-              )}
-              <Link
-                href="/client-login"
-                onClick={closeMobileMenu}
-                className="mt-4 flex items-center justify-center gap-2 rounded-full border border-navy-200 py-3 text-base font-semibold text-navy-900 hover:bg-navy-50"
-              >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                Client Login
-              </Link>
-            </nav>
-          </details>
+          <button
+            ref={mobileMenuToggle}
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            className="rounded-lg p-2.5 text-navy-800 hover:bg-navy-50 [@media(scripting:none)]:hidden"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <nav
+          id="mobile-menu"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-navy-100 bg-white px-4 pb-6 pt-2 lg:hidden"
+          aria-label="Mobile navigation"
+        >
+          {NAV.map((item) =>
+            item.children.length > 0 ? (
+              <div key={item.label} className="border-b border-navy-50">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between py-3 text-left text-base font-medium text-navy-900"
+                  onClick={() => setOpenSection(openSection === item.label ? null : item.label)}
+                  aria-expanded={openSection === item.label}
+                >
+                  {item.label}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${openSection === item.label ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {openSection === item.label && (
+                  <div className="pb-3 pl-3">
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="block py-2 text-sm font-semibold text-gold-700"
+                    >
+                      All {item.label} Insurance →
+                    </Link>
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        onClick={() => setMobileOpen(false)}
+                        className="block py-2.5 text-sm text-navy-700"
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="block border-b border-navy-50 py-3 text-base font-medium text-navy-900"
+              >
+                {item.label}
+              </Link>
+            )
+          )}
+          <Link
+            href="/client-login"
+            onClick={() => setMobileOpen(false)}
+            className="mt-4 flex items-center justify-center gap-2 rounded-full border border-navy-200 py-3 text-base font-semibold text-navy-900 hover:bg-navy-50"
+          >
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            Client Login
+          </Link>
+        </nav>
+      )}
+
+      <noscript>
+        <details className="group/fallback border-t border-navy-100 lg:hidden">
+          <summary
+            aria-controls="mobile-menu-fallback"
+            className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium text-navy-900 [&::-webkit-details-marker]:hidden"
+          >
+            <span className="group-open/fallback:hidden">Open menu</span>
+            <span className="hidden group-open/fallback:block">Close menu</span>
+            <Menu className="h-6 w-6 group-open/fallback:hidden" aria-hidden="true" />
+            <X className="hidden h-6 w-6 group-open/fallback:block" aria-hidden="true" />
+          </summary>
+          <nav
+            id="mobile-menu-fallback"
+            className="max-h-[calc(100dvh-8rem)] overflow-y-auto bg-white px-4 pb-6"
+            aria-label="Mobile navigation"
+          >
+            {NAV.map((item) =>
+              item.children.length > 0 ? (
+                <details key={item.label} name="mobile-fallback-section" className="group/section border-b border-navy-50">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-base font-medium text-navy-900 [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <ChevronDown className="h-4 w-4 transition-transform group-open/section:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="pb-3 pl-3">
+                    <Link href={item.href} className="block py-2 text-sm font-semibold text-gold-700">
+                      All {item.label} Insurance →
+                    </Link>
+                    {item.children.map((child) => (
+                      <Link key={child.href} href={child.href} className="block py-2.5 text-sm text-navy-700">
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <Link key={item.label} href={item.href} className="block border-b border-navy-50 py-3 text-base font-medium text-navy-900">
+                  {item.label}
+                </Link>
+              )
+            )}
+            <Link href="/client-login" className="mt-4 flex items-center justify-center gap-2 rounded-full border border-navy-200 py-3 font-semibold text-navy-900">
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Client Login
+            </Link>
+          </nav>
+        </details>
+      </noscript>
     </header>
   );
 }
