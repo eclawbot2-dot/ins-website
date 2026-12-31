@@ -153,7 +153,7 @@ export default function Header() {
             ref={mobileMenuToggle}
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="rounded-lg p-2.5 text-navy-800 hover:bg-navy-50"
+            className="rounded-lg p-2.5 text-navy-800 hover:bg-navy-50 [@media(scripting:none)]:hidden"
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -228,6 +228,54 @@ export default function Header() {
           </Link>
         </nav>
       )}
+
+      <noscript>
+        <details className="group/fallback border-t border-navy-100 lg:hidden">
+          <summary
+            aria-controls="mobile-menu-fallback"
+            className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-base font-medium text-navy-900 [&::-webkit-details-marker]:hidden"
+          >
+            <span className="group-open/fallback:hidden">Open menu</span>
+            <span className="hidden group-open/fallback:block">Close menu</span>
+            <Menu className="h-6 w-6 group-open/fallback:hidden" aria-hidden="true" />
+            <X className="hidden h-6 w-6 group-open/fallback:block" aria-hidden="true" />
+          </summary>
+          <nav
+            id="mobile-menu-fallback"
+            className="max-h-[calc(100dvh-8rem)] overflow-y-auto bg-white px-4 pb-6"
+            aria-label="Mobile navigation"
+          >
+            {NAV.map((item) =>
+              item.children.length > 0 ? (
+                <details key={item.label} name="mobile-fallback-section" className="group/section border-b border-navy-50">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-base font-medium text-navy-900 [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <ChevronDown className="h-4 w-4 transition-transform group-open/section:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="pb-3 pl-3">
+                    <Link href={item.href} className="block py-2 text-sm font-semibold text-gold-700">
+                      All {item.label} Insurance →
+                    </Link>
+                    {item.children.map((child) => (
+                      <Link key={child.href} href={child.href} className="block py-2.5 text-sm text-navy-700">
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              ) : (
+                <Link key={item.label} href={item.href} className="block border-b border-navy-50 py-3 text-base font-medium text-navy-900">
+                  {item.label}
+                </Link>
+              )
+            )}
+            <Link href="/client-login" className="mt-4 flex items-center justify-center gap-2 rounded-full border border-navy-200 py-3 font-semibold text-navy-900">
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Client Login
+            </Link>
+          </nav>
+        </details>
+      </noscript>
     </header>
   );
 }
