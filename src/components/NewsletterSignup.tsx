@@ -66,8 +66,8 @@ export default function NewsletterSignup({
     );
   }
 
-  return (
-    <form onSubmit={submit} className="w-full">
+  const form = (
+    <form onSubmit={submit} className="w-full [@media(scripting:none)]:hidden">
       <div aria-hidden="true" className="absolute h-0 w-0 overflow-hidden">
         <input
           type="text"
@@ -116,5 +116,16 @@ export default function NewsletterSignup({
         </p>
       )}
     </form>
+  );
+
+  return (
+    <>
+      <noscript>
+        <p className={`text-sm ${dark ? "text-navy-100" : "text-navy-700"}`}>
+          Newsletter signup requires JavaScript.
+        </p>
+      </noscript>
+      {form}
+    </>
   );
 }
