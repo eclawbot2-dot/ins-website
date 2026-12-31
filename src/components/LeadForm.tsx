@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, X } from "lucide-react";
+import BasicContactLink from "@/components/BasicContactLink";
 import { trackLead } from "@/lib/analytics";
 import { createLeadSubmission } from "@/lib/lead-submission";
 
@@ -133,10 +134,10 @@ export default function LeadForm({
 
   const compact = variant === "compact";
 
-  return (
+  const form = (
     <form
       onSubmit={submit}
-      className={`rounded-3xl border border-navy-100 bg-white shadow-xl shadow-navy-950/5 ${
+      className={`rounded-3xl border border-navy-100 bg-white shadow-xl shadow-navy-950/5 [@media(scripting:none)]:hidden ${
         compact ? "p-5 sm:p-6" : "p-6 sm:p-8"
       }`}
     >
@@ -269,6 +270,13 @@ export default function LeadForm({
         )}
       </button>
     </form>
+  );
+
+  return (
+    <>
+      <BasicContactLink />
+      {form}
+    </>
   );
 }
 
