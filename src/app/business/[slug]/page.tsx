@@ -4,6 +4,8 @@ import { BUSINESS_LINES, getLine } from "@/lib/coverage-data";
 import { BRAND } from "@/lib/brand";
 import CoverageDetail from "@/components/CoverageDetail";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return BUSINESS_LINES.map((l) => ({ slug: l.slug }));
 }
